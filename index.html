@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise for Mustafa</title>
+    <style>
+        :root {
+            --primary: #ff0044;
+            --bg: #050505;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        #stars-canvas {
+            position: absolute; top: 0; left: 0; z-index: 1;
+        }
+
+        .container {
+            z-index: 10; text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* تصميم القلب */
+        .heart-box {
+            position: relative; width: 150px; height: 150px;
+            cursor: pointer; transition: 0.5s;
+        }
+
+        .heart {
+            background-color: #1a1a1a;
+            width: 70px; height: 70px;
+            position: relative; top: 40px;
+            transform: rotate(-45deg);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .heart::before, .heart::after {
+            content: ""; width: 70px; height: 70px;
+            background-color: inherit; border-radius: 50%;
+            position: absolute;
+        }
+        .heart::before { top: -35px; left: 0; }
+        .heart::after { left: 35px; top: 0; }
+
+        .heart.active {
+            background-color: var(--primary);
+            box-shadow: 0 0 60px var(--primary), 0 0 120px var(--primary);
+            animation: beat 0.6s infinite alternate ease-in-out;
+        }
+
+        @keyframes beat {
+            to { transform: rotate(-45deg) scale(1.25); }
+        }
+
+        /* شريط الشحن */
+        .loader-wrapper {
+            margin-top: 60px; width: 250px;
+        }
+
+        .loader-bg {
+            width: 100%; height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .loader-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #ff0044, #ff6b6b);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .status {
+            margin-top: 15px; font-size: 0.8rem;
+            letter-spacing: 2px; color: #444;
+        }
+
+        /* الاسم */
+        #name-tag {
+            margin-top: 40px; font-size: 3.5rem; font-weight: bold;
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        #name-tag.show {
+            opacity: 1; transform: translateY(0);
+        }
+
+        .ar { display: block; font-size: 2.8rem; margin-top: 5px; }
+
+        #hint {
+            position: absolute; bottom: 30px; color: #222;
+            font-size: 0.7rem; letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars-canvas"></canvas>
+
+    <div class="container">
+        <div class="heart-box" onclick="start()">
+            <div class="heart" id="heart"></div>
+        </div>
+
+        <div class="loader-wrapper">
+            <div class="loader-bg">
+                <div class="loader-fill" id="fill"></div>
+            </div>
+            <div class="status" id="status">انقر على القلب للبدء</div>
+        </div>
+
+        <div id="name-tag">
+            <span class="en">MUSTAFA</span>
+            <span class="ar">مصطفى</span>
+        </div>
+    </div>
+
+    <div id="hint">FOR MY DEAR FRIEND</div>
+
+    <script>
+        // تأثير النجوم
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        for(let i=0; i<100; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                s: Math.random() * 2
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = "#fff";
+            stars.forEach(st => {
+                ctx.beginPath(); ctx.arc(st.x, st.y, st.s, 0, Math.PI*2); ctx.fill();
+                st.y -= 0.2; if(st.y < 0) st.y = canvas.height;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // التفاعل
+        let active = false;
+        function start() {
+            if(active) return;
+            active = true;
+
+            const heart = document.getElementById('heart');
+            const fill = document.getElementById('fill');
+            const status = document.getElementById('status');
+            const name = document.getElementById('name-tag');
+
+            let progress = 0;
+            let timer = setInterval(() => {
+                progress++;
+                fill.style.width = progress + "%";
+                status.innerText = "جاري التحميل... " + progress + "%";
+
+                if(progress >= 100) {
+                    clearInterval(timer);
+                    heart.classList.add('active');
+                    name.classList.add('show');
+                    status.innerText = "تم الاتصال بنجاح ❤️";
+                    status.style.color = "#ff0044";
+
+                    // تغيير ألوان الاسم
+                    setInterval(() => {
+                        const colors = ['#ff0044', '#00d2ff', '#ffffff', '#ffeb3b', '#ff00ff'];
+                        const col = colors[Math.floor(Math.random()*colors.length)];
+                        name.style.color = col;
+                        name.style.textShadow = `0 0 30px ${col}`;
+                    }, 800);
+                }
+            }, 50);
+        }
+    </script>
+</body>
+</html>
